@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Negocio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+<!--
+=====================================================================
+  GUÍA RÁPIDA: DÓNDE CAMBIAR CADA COSA
+=====================================================================
+  Buscá con el navegador (Ctrl+F) el cartel que dice:
+
+  ===== 1. CONFIGURACIÓN DEL NEGOCIO =====   (al final, en <script>)
+      nombre, subtítulo, WhatsApp, Instagram, usuario y repo de GitHub,
+      cómo se ve cada categoría (nombre con tildes, emoji, degradé), opcional
+
+  ===== 2. COLORES =====            (arriba, en <style>)
+      fondo de la página, títulos, botones de WhatsApp e Instagram
+
+  ===== 3. TARJETAS DE CATEGORÍA =====   (forma y tamaño de las tarjetas)
+  ===== 4. BOTONES DE CONTACTO =====     (WhatsApp e Instagram)
+  ===== 5. VENTANA DE FOTOS =====        (el modal con las fotos)
+
+  CÓMO SE CARGAN LAS FOTOS
+  Cada carpeta dentro de  imagenes/  es una categoría (se detecta sola).
+  Cada foto dentro de la carpeta se muestra tal cual, en orden alfabético
+  por nombre de archivo. El precio y el texto van dentro de la propia foto.
+  Cada foto tiene un botón "Consultar" que abre WhatsApp con el link de esa foto.
+=====================================================================
+-->
+
+<style>
+  /* ===== 2. COLORES ===== */
+  :root {
+    /* Página */
+    --fondo-pagina: #ffffff;
+    --titulo-color-1: #3a2e1e;      /* degradé del título grande */
+    --titulo-color-2: #7a6040;
+    --texto-suave: #8a7a65;         /* subtítulo y "Contacto" */
+
+    /* Botón WhatsApp */
+    --btn-wsp-1: #25d366;
+    --btn-wsp-2: #128c7e;
+
+    /* Botón Instagram */
+    --btn-ig-1: #f58529;
+    --btn-ig-2: #dd2a7b;
+    --btn-ig-3: #8134af;
+
+    /* Forma */
+    --radio-tarjeta: 20px;
+    --radio-boton: 14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif;/* background: var(--fondo-pagina)*/background: linear-gradient(rgba(255,255,255,.65), rgba(255,255,255,.65)), url('fondo.jpg') center / cover fixed no-repeat;; min-height: 100vh; overflow-x: hidden; }
+  button { font-family: inherit; }
+  :focus-visible { outline: 3px solid #1e64ff; outline-offset: 2px; }
+
+  /* ===== ENCABEZADO ===== */
+  .header { text-align: center; padding: 36px 20px 16px; }
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.2rem, 8vw, 3.8rem);
+    letter-spacing: 0.06em;
+    background: linear-gradient(90deg, var(--titulo-color-1) 0%, var(--titulo-color-2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    line-height: 1;
+  }
+  .header p { color: var(--texto-suave); font-size: 0.85rem; margin-top: 8px; font-weight: 600; }
+
+  .aviso {
+    background: rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 16px; margin: 0 auto 16px; max-width: 672px; width: calc(100% - 28px);
+    padding: 14px 16px; color: #4a3c2a; font-size: 0.85rem; line-height: 1.5; font-weight: 600;
+  }
+
+  /* ===== 3. TARJETAS DE CATEGORÍA ===== */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 0 14px 24px; max-width: 700px; margin: 0 auto; }
+  .card {
+    border: none; border-radius: var(--radio-tarjeta); overflow: hidden; cursor: pointer; position: relative;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3); aspect-ratio: 1 / 1.05;
+    display: flex; flex-direction: column; justify-content: flex-end; text-align: center;
+    transition: transform .15s;
+  }
+  .card:active { transform: scale(0.96); }
+  /* Si queda una categoría sola en la última fila, ocupa todo el ancho */
+  .card:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 2.1 / 1; }
+  .card-bg { position: absolute; inset: 0 0 26% 0; z-index: 0; background-size: contain; background-repeat: no-repeat; background-position: center; }
+  .card-fondo { position: absolute; inset: 0; z-index: 0; }                          /* degradé de color */
+  .card-overlay { position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(0,0,0,.7) 0%, transparent 55%); }
+  .card-icon { position: absolute; top: 12px; left: 12px; z-index: 3; font-size: 1.5rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+  .card-badge {
+    position: absolute; top: 12px; right: 12px; z-index: 3; max-width: 60%;
+    font-size: .62rem; font-weight: 900; padding: 3px 8px; border-radius: 99px;
+    background: rgba(20,150,60,.92); color: #fff; line-height: 1.3; text-align: left;
+  }
+  .card-body { position: relative; z-index: 2; padding: 14px; }
+  .card-name { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.3rem, 5.5vw, 1.8rem); letter-spacing: .04em; line-height: 1.1; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+
+  .vacio { grid-column: 1 / -1; text-align: center; color: var(--texto-suave); font-weight: 700; padding: 32px 16px; line-height: 1.5; }
+
+  /* ===== 4. BOTONES DE CONTACTO ===== */
+  .contacto { max-width: 672px; margin: 0 auto 36px; padding: 0 14px; }
+  .contacto-titulo { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: .08em; color: var(--texto-suave); text-align: center; margin-bottom: 12px; }
+  .contacto-btns { display: flex; gap: 10px; }
+  .btn-contacto {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 10px; border-radius: var(--radio-boton); text-decoration: none;
+    font-weight: 900; font-size: .95rem; color: #fff; transition: transform .15s;
+  }
+  .btn-contacto:active { transform: scale(.96); }
+  .btn-contacto svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .btn-wsp { background: linear-gradient(135deg, var(--btn-wsp-1), var(--btn-wsp-2)); }
+  .btn-ig  { background: linear-gradient(135deg, var(--btn-ig-1), var(--btn-ig-2) 55%, var(--btn-ig-3)); }
+
+  /* ===== 5. VENTANA DE FOTOS ===== */
+  .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 100; flex-direction: column; }
+  .modal-backdrop.open { display: flex; }
+  .modal-topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; flex-shrink: 0; }
+  .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; letter-spacing: .06em; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .modal-close { background: rgba(0,0,0,.25); border: none; color: #fff; font-size: 1.3rem; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+  .modal-content { flex: 1; overflow-y: auto; padding-bottom: 24px; }
+
+  .galeria { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px 12px; }
+  .foto-item { display: flex; flex-direction: column; gap: 6px; }
+  .foto-item img { width: 100%; display: block; border-radius: 10px; object-fit: contain; background: rgba(0,0,0,.15); cursor: zoom-in; }
+  .btn-consultar {
+    padding: 9px 10px; border-radius: 10px; text-align: center; text-decoration: none;
+    font-weight: 900; font-size: .85rem; color: #fff; background: linear-gradient(135deg, var(--btn-wsp-1), var(--btn-wsp-2));
+  }
+  .btn-consultar:active { transform: scale(.97); }
+
+  .mensaje-modal { color: #fff; text-align: center; padding: 48px 24px; font-size: .95rem; font-weight: 700; line-height: 1.5; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+
+  .img-fullscreen { display: none; position: fixed; inset: 0; z-index: 200; align-items: center; justify-content: center; }
+  .img-fullscreen.open { display: flex; }
+  .img-fullscreen img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .img-fullscreen-close { position: absolute; top: 16px; right: 16px; background: rgba(0,0,0,.35); border: none; color: #fff; font-size: 1.5rem; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }
+
+  .spinner { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; margin: 60px auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.5s; } .card, .btn-contacto { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1 id="titulo"></h1>
+  <p id="subtitulo"></p>
+</div>
+
+<div class="aviso" id="aviso" hidden></div>
+
+<div class="grid" id="categorias"></div>
+
+<div class="contacto" id="contacto" hidden>
+   <div class="contacto-titulo">¿Te pasó imprimir folletos y que queden desactualizados?</div>
+  <div class="contacto-btns" id="contactoBtns"></div>
+</div>
+
+<div class="img-fullscreen" id="fullscreen">
+  <button class="img-fullscreen-close" id="fullscreenCerrar" aria-label="Cerrar">✕</button>
+  <img id="fullscreenImg" src="" alt="">
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal-topbar">
+    <span class="modal-title" id="modalTitle"></span>
+    <button class="modal-close" id="modalCerrar" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="modal-content" id="modalContent"></div>
+</div>
+
+<script>
+/* =====================================================================
+   ===== 1. CONFIGURACIÓN DEL NEGOCIO =====
+   Es lo único que hay que editar para armar la página de otro negocio.
+   ===================================================================== */
+
+const NEGOCIO = {
+    nombre: 'ACA VA EL LOGO DE TU NEGOCIO',
+  subtitulo: 'De esta manera podés dirigir a una página con un link o un qr, y la gente te pide por Whatsapp o Instagram, todo en el mismo sitio. Tocá una categoría',
+
+  // Cartel opcional arriba de las categorías. Dejalo vacío ('') para ocultarlo.
+  aviso: '¡Un QR para tu negocio! Ofertas, catálogos o carta para locales gastronómicos. Armamos tu página a medida. Escribinos.',
+
+  // WhatsApp: código de país + área + número, sin +, espacios ni guiones.
+  // Ejemplo Argentina (celular): 54911XXXXXXXX. Vacío ('') oculta el botón.
+  whatsapp: '5491151817707',
+  whatsappMensaje: 'Hola! Vi la página de muestra y quiero una para mi negocio',
+
+  // Instagram: solo el usuario, sin @. Vacío ('') oculta el botón.
+  instagram: 'qrnegocio'
+};
+
+// Dónde están las fotos. Con el repo "usuario.github.io" no hay subcarpeta.
+const GITHUB = {
+  usuario: 'negocioqr24',
+  repo: 'negocioqr24.github.io',
+  carpetaImagenes: 'imagenes'
+};
+
+// Las categorías se leen solas: cada carpeta dentro de imagenes/ es una categoría
+// y cada foto dentro de la carpeta se muestra tal cual. No hace falta anotar nada acá.
+//
+// OPCIONAL: para cambiar cómo se ve una categoría, agregá una línea con el
+// nombre EXACTO de su carpeta. Lo que no cambies queda automático.
+//   nombre:    texto de la tarjeta (acá podés poner tildes)
+//   emoji:     ícono de la esquina
+//   degrade:   color de fondo de la tarjeta y de la ventana
+//   etiqueta:  cartelito verde opcional (por ejemplo 'Envío a domicilio')
+const PERSONALIZAR_CATEGORIAS = {
+  'hogar':       { nombre: 'Hogar',       emoji: '🏠' },
+  'electronica': { nombre: 'Electrónica', emoji: '🔌' },
+  'juguetes':    { nombre: 'Juguetes',    emoji: '🧸' }
+};
+
+// Colores que se reparten, en orden, entre las categorías sin degradé propio.
+const PALETA = [
+  'linear-gradient(135deg, #7b5ea7 0%, #b39ddb 100%)',
+  'linear-gradient(135deg, #00c6fb 0%, #005bea 100%)',
+  'linear-gradient(135deg, #f093fb 0%, #f5a623 100%)',
+  'linear-gradient(135deg, #43e97b 0%, #38b2ac 100%)',
+  'linear-gradient(135deg, #ff6e7f 0%, #bfe9ff 100%)',
+  'linear-gradient(135deg, #f7971e 0%, #ffd200 100%)'
+];
+
+/* =====================================================================
+   DESDE ACÁ NO HACE FALTA TOCAR NADA
+   ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const cache = {};
+let CATEGORIAS = [];
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+async function cargarCategoria(cat) {
+  if (cache[cat.key]) return cache[cat.key];
+  const url = `https://api.github.com/repos/${GITHUB.usuario}/${GITHUB.repo}/contents/${GITHUB.carpetaImagenes}/${encodeURIComponent(cat.carpeta)}`;
+  const res = await fetch(url);
+  if (res.status === 404) { cache[cat.key] = []; return []; }
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error(data.message || 'Error al leer GitHub');
+  const items = data
+    .filter(f => f.type === 'file' && /\.(jpg|jpeg|png|webp|gif)$/i.test(f.name))
+    .map(f => ({ src: f.download_url }));
+  cache[cat.key] = items;
+  return items;
+}
+
+/* ----- Armado de la página ----- */
+
+function nombreLindo(carpeta) {
+  const t = carpeta.replace(/[-_]+/g, ' ').trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+// Lee imagenes/ y arma una categoría por cada subcarpeta
+async function leerCategorias() {
+  const url = `https://api.github.com/repos/${GITHUB.usuario}/${GITHUB.repo}/contents/${GITHUB.carpetaImagenes}`;
+  const res = await fetch(url);
+  if (res.status === 404) return [];
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error(data.message || 'Error al leer GitHub');
+  return data
+    .filter(f => f.type === 'dir' && !f.name.startsWith('.'))
+    .map((f, i) => {
+      const extra = PERSONALIZAR_CATEGORIAS[f.name] || {};
+      return {
+        key: f.name,
+        carpeta: f.name,
+        nombre: extra.nombre || nombreLindo(f.name),
+        emoji: extra.emoji || '🛍️',
+        etiqueta: extra.etiqueta || '',
+        degrade: extra.degrade || PALETA[i % PALETA.length]
+      };
+    });
+}
+
+async function armarPagina() {
+  document.title = NEGOCIO.nombre;
+  $('titulo').textContent = NEGOCIO.nombre;
+  $('subtitulo').textContent = NEGOCIO.subtitulo;
+
+  if (NEGOCIO.aviso) { $('aviso').textContent = NEGOCIO.aviso; $('aviso').hidden = false; }
+  armarContacto();
+
+  try {
+    CATEGORIAS = await leerCategorias();
+  } catch (e) {
+    $('categorias').innerHTML = '<p class="vacio">No se pudo cargar el catálogo. Probá de nuevo en unos minutos.</p>';
+    return;
+  }
+  if (!CATEGORIAS.length) {
+    $('categorias').innerHTML = '<p class="vacio">Todavía no hay categorías. Creá carpetas con fotos dentro de “imagenes”.</p>';
+    return;
+  }
+
+  $('categorias').innerHTML = CATEGORIAS.map((cat, i) => `
+    <button class="card" id="card-${i}" data-key="${esc(cat.key)}">
+      <div class="card-fondo" style="background:${cat.degrade}"></div>
+      <div class="card-bg" id="bg-${i}"></div>
+      <div class="card-overlay"></div>
+      <span class="card-icon" aria-hidden="true">${cat.emoji}</span>
+      ${cat.etiqueta ? `<span class="card-badge">${esc(cat.etiqueta)}</span>` : ''}
+      <div class="card-body"><div class="card-name">${esc(cat.nombre)}</div></div>
+    </button>`).join('');
+
+  // Foto de portada: la primera imagen de la carpeta. Si la carpeta no tiene fotos, se oculta la tarjeta.
+  CATEGORIAS.forEach(async (cat, i) => {
+    try {
+      const items = await cargarCategoria(cat);
+      if (items.length) $('bg-' + i).style.backgroundImage = `url("${items[0].src}")`;
+      else $('card-' + i).remove();
+    } catch (e) {}
+  });
+}
+
+function armarContacto() {
+  const botones = [];
+  if (NEGOCIO.whatsapp) {
+    const href = `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(NEGOCIO.whatsappMensaje)}`;
+    botones.push(`<a class="btn-contacto btn-wsp" href="${href}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      WhatsApp</a>`);
+  }
+  if (NEGOCIO.instagram) {
+    botones.push(`<a class="btn-contacto btn-ig" href="https://instagram.com/${encodeURIComponent(NEGOCIO.instagram)}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+      Instagram</a>`);
+  }
+  if (botones.length) { $('contactoBtns').innerHTML = botones.join(''); $('contacto').hidden = false; }
+}
+
+/* ----- Ventana de artículos ----- */
+
+async function abrirCategoria(key) {
+  const cat = CATEGORIAS.find(c => c.key === key);
+  if (!cat) return;
+  const modal = $('modal');
+  $('modalTitle').textContent = cat.nombre;
+  $('modalContent').innerHTML = '<div class="spinner"></div>';
+  modal.style.background = cat.degrade;
+  $('fullscreen').style.background = cat.degrade;
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  try {
+    const items = await cargarCategoria(cat);
+    if (!items.length) {
+      $('modalContent').innerHTML = '<div class="mensaje-modal">Todavía no hay fotos en esta categoría.</div>';
+      return;
+    }
+    $('modalContent').innerHTML = '<div class="galeria">' + items.map(it => {
+      // El mensaje lleva el link de la foto: WhatsApp lo muestra como vista previa de la imagen
+            const texto = `Hola! Quiero consultar por esta oferta de ${cat.nombre}: ${it.src}`;
+      const consultar = NEGOCIO.whatsapp
+        ? `<a class="btn-consultar" href="https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Consultar</a>`
+        : '';
+      return `<div class="foto-item">
+        <img src="${esc(it.src)}" alt="${esc(cat.nombre)}" loading="lazy" data-src="${esc(it.src)}">
+        ${consultar}
+      </div>`;
+    }).join('') + '</div>';
+  } catch (e) {
+    $('modalContent').innerHTML = '<div class="mensaje-modal">No se pudieron cargar las fotos. Probá de nuevo en unos minutos.</div>';
+  }
+}
+
+function cerrarModal() {
+  $('modal').classList.remove('open');
+  $('modalContent').innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+function abrirPantallaCompleta(src) {
+  $('fullscreenImg').src = src;
+  $('fullscreen').classList.add('open');
+}
+
+function cerrarPantallaCompleta() {
+  $('fullscreen').classList.remove('open');
+  $('fullscreenImg').src = '';
+}
+
+/* ----- Eventos ----- */
+
+$('categorias').addEventListener('click', e => {
+  const card = e.target.closest('.card');
+  if (card) abrirCategoria(card.dataset.key);
+});
+$('modalContent').addEventListener('click', e => {
+  const foto = e.target.closest('.foto-item img');
+  if (foto) abrirPantallaCompleta(foto.dataset.src);
+});
+$('modalCerrar').addEventListener('click', cerrarModal);
+$('fullscreenCerrar').addEventListener('click', cerrarPantallaCompleta);
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) cerrarModal(); });
+$('fullscreen').addEventListener('click', e => { if (e.target === $('fullscreen')) cerrarPantallaCompleta(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('fullscreen').classList.contains('open')) cerrarPantallaCompleta();
+  else if ($('modal').classList.contains('open')) cerrarModal();
+});
+
+armarPagina();
+</script>
+</body>
+</html>
