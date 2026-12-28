@@ -157,7 +157,7 @@
 <div class="grid" id="categorias"></div>
 
 <div class="contacto" id="contacto" hidden>
-  <div class="contacto-titulo">Contacto</div>
+   <div class="contacto-titulo">¿te paso imprimir folletos y que quedem desactualizados?</div>
   <div class="contacto-btns" id="contactoBtns"></div>
 </div>
 
@@ -181,11 +181,11 @@
    ===================================================================== */
 
 const NEGOCIO = {
-  nombre: 'tu Negocio',
-  subtitulo: 'Tocá una categoría para ver las ofertas',
+    nombre: 'ACA VA EL LOGO DE TU NEGOCIO',
+  subtitulo: 'de esta manera podes dirigir a una página con un link o un qr, y la gente te pide por Whatsapp o instagram todo en el mismo sitio. toca una categoría',
 
   // Cartel opcional arriba de las categorías. Dejalo vacío ('') para ocultarlo.
-  aviso: 'podemos armar las categorías y contenidos a tu medida',
+  aviso: '¡Un QR para tu negocio! Ofertas, catálogos o carta para locales gastronómicos. Armamos tu página a medida. Escribinos.',
 
   // WhatsApp: código de país + área + número, sin +, espacios ni guiones.
   // Ejemplo Argentina (celular): 54911XXXXXXXX. Vacío ('') oculta el botón.
@@ -359,7 +359,7 @@ async function abrirCategoria(key) {
     }
     $('modalContent').innerHTML = '<div class="galeria">' + items.map(it => {
       // El mensaje lleva el link de la foto: WhatsApp lo muestra como vista previa de la imagen
-      const texto = `${NEGOCIO.whatsappMensaje} esta oferta de ${cat.nombre}: ${it.src}`;
+            const texto = `Hola! Quiero consultar por esta oferta de ${cat.nombre}: ${it.src}`;`;
       const consultar = NEGOCIO.whatsapp
         ? `<a class="btn-consultar" href="https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Consultar</a>`
         : '';
